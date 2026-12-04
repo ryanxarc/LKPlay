@@ -1,0 +1,49 @@
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]          # pushing a tag like v1.0.0 makes a Release
+  workflow_dispatch:      # or run it by hand from the Actions tab (makes a downloadable artifact only)
+
+permissions:
+  contents: write         # needed to attach files to a Release
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04   # older Linux = the build runs on more machines
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy pyinstaller pytest
+      - name: Tests
+        run: python -m pytest tests -q -p no:cacheprovider
+      - name: Build single-file app
+        run: |
+          pyinstaller --onefile --name lkplay \
+            --add-data "lkplay/web:lkplay/web" \
+            --add-data "lkplay/catalog.json:lkplay" \
+            run_lkplay.py
+      - name: Package
+        run: |
+          VER="${GITHUB_REF_NAME:-dev}"
+          VER="${VER#v}"
+          mkdir -p pkg/lkplay
+          cp dist/lkplay pkg/lkplay/lkplay
+          cp installer/install.sh installer/uninstall.sh pkg/lkplay/
+          chmod +x pkg/lkplay/*.sh pkg/lkplay/lkplay
+          tar czf "lkplay-${VER}-linux-x64.tar.gz" -C pkg lkplay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lkplay-linux
+          path: lkplay-*-linux-x64.tar.gz
+      - name: Attach to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: lkplay-*-linux-x64.tar.gz
+          generate_release_notes: true
