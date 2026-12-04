@@ -1,5 +1,9 @@
 # lkplay: Launchkey instrument for Linux
 
+![lkplay main screen](docs/screenshots/main.png)
+
+**Overview PDF:** [docs/lkplay_overview.pdf](docs/lkplay_overview.pdf) (what it is, why it was built, lessons, middle C and transposing).
+
 ## Install (Linux)
 1. Go to the [latest release](../../releases/latest) and download `lkplay-<version>-linux-x64.tar.gz`.
 2. Unpack it and run the installer:
@@ -13,6 +17,30 @@
 If you hear crackling, the audio buffer is too small for your system: edit
 `~/.local/share/lkplay/start.sh` and raise `LKPLAY_LATENCY` (default 80). To remove it: `./uninstall.sh`
 (your saved songs and settings in `~/.config/lkplay` are kept). Linux only: it talks to ALSA directly.
+
+## Screenshots
+
+**Load any MIDI file as a lesson.** Each part (right hand, left hand, bass, drums) can be played by you or by lkplay.
+
+![Loading a MIDI file](docs/screenshots/lesson-load.png)
+
+**Falling notes** line up with the key to play. The note window in the upper right names what you are holding.
+
+![Falling notes](docs/screenshots/lesson-falling-notes.png)
+
+**3D highway**, like a rhythm game.
+
+![3D highway](docs/screenshots/lesson-3d-highway.png)
+
+**Chords, left and right**, for learning shapes.
+
+![Chords view](docs/screenshots/lesson-chords.png)
+
+**Song too low or too high for your keys?** Fit to my keyboard shifts the whole song (middle C is C4).
+
+![Before and after Fit to my keyboard](docs/screenshots/reach-before.png) ![After](docs/screenshots/reach-after.png)
+
+**Coming soon:** drag and drop sounds onto the drum pads.
 
 ## Running from source
 
